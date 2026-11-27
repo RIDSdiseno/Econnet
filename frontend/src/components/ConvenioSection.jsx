@@ -70,9 +70,9 @@ function ProductoConvenioCard({ producto, token }) {
       <BadgeConvenio tipo={producto.tipoConvenio || "SEK"} />
 
       <div style={{
-        height: 180, background: "#f8fafc",
+        height: 200, background: "#f8fafc",
         display: "flex", alignItems: "center", justifyContent: "center",
-        padding: 16,
+        padding: 20,
       }}>
         <img
           src={imagen}
@@ -82,27 +82,27 @@ function ProductoConvenioCard({ producto, token }) {
         />
       </div>
 
-      <div style={{ padding: "12px 14px 16px" }}>
+      <div style={{ padding: "16px 18px 20px" }}>
         <p style={{
-          fontSize: "0.72rem", color: "#64748b", margin: "0 0 4px",
-          textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.06em",
+          fontSize: "0.68rem", color: "#94a3b8", margin: "0 0 5px",
+          textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.08em",
         }}>
           {producto.marca?.nombre}
         </p>
         <p style={{
-          fontSize: "0.82rem", color: "#1e293b", margin: "0 0 10px",
-          fontWeight: 500, lineHeight: 1.4,
+          fontSize: "0.88rem", color: "#1e293b", margin: "0 0 14px",
+          fontWeight: 600, lineHeight: 1.45,
           display: "-webkit-box", WebkitLineClamp: 2,
           WebkitBoxOrient: "vertical", overflow: "hidden",
         }}>
           {producto.nombre}
         </p>
         <p style={{
-          fontSize: "1.15rem", fontWeight: 800, color: "#0f172a", margin: 0,
+          fontSize: "1.25rem", fontWeight: 800, color: "#0f172a", margin: "0 0 3px",
         }}>
           {precio}
         </p>
-        <p style={{ fontSize: "0.68rem", color: "#94a3b8", margin: "2px 0 0" }}>
+        <p style={{ fontSize: "0.7rem", color: "#94a3b8", margin: 0 }}>
           Precio convenio · IVA incluido
         </p>
       </div>
@@ -135,7 +135,7 @@ export default function ConvenioSection() {
     if (!codigo.trim()) { setError("Ingresa el código de convenio."); return; }
     setError(""); setExito(""); setCargando(true);
     try {
-      const res = await fetch(`${API_URL}/api/convenio/activar`, {
+      const res = await fetch(`${API_URL}/convenio/activar`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -226,7 +226,7 @@ export default function ConvenioSection() {
                 value={codigo}
                 onChange={e => { setCodigo(e.target.value); setError(""); }}
                 onKeyDown={e => e.key === "Enter" && activar()}
-                placeholder="Ej: SEK_ECONNET2026"
+                placeholder="Ingresa tu código de convenio"
                 disabled={cargando}
                 style={{
                   flex: 1, padding: "12px 16px", borderRadius: 10,
@@ -267,78 +267,73 @@ export default function ConvenioSection() {
   return (
     <>
       <style>{ETIQUETA_CSS}</style>
-      <section style={{ padding: "0 0 40px" }}>
+      <section style={{ margin: "40px 0 48px" }}>
 
         {/* Banner convenio activo */}
         <div style={{
-          background: "linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0f172a 100%)",
-          padding: "28px 24px 32px",
-          marginBottom: 0,
+          background: "linear-gradient(135deg,#0f172a 0%,#1a3a60 50%,#0f172a 100%)",
+          padding: "36px 32px",
+          borderRadius: 20,
+          maxWidth: 1200,
+          margin: "0 auto 32px",
         }}>
-          <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
-              <div style={{
-                background: "linear-gradient(135deg,#ffd700,#b8860b)",
-                borderRadius: "50%", width: 36, height: 36,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                flexShrink: 0,
-              }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#0f172a">
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#0f172a" strokeWidth="2" fill="none" strokeLinecap="round"/>
-                </svg>
-              </div>
-              <div>
-                <p style={{ margin: 0, color: "#ffd700", fontWeight: 800, fontSize: "0.78rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>
-                  ✦ Acceso Exclusivo Activo
-                </p>
-                <p style={{ margin: 0, color: "#fff", fontWeight: 700, fontSize: "1.05rem" }}>
-                  Convenio {usuario?.tipoConvenio || "SEK"} — Precios institucionales
-                </p>
-              </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <div style={{
+              background: "linear-gradient(135deg,#ffd700,#b8860b)",
+              borderRadius: "50%", width: 48, height: 48,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              flexShrink: 0,
+              boxShadow: "0 0 20px rgba(255,215,0,0.3)",
+            }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
             </div>
-            <p style={{ color: "#94a3b8", margin: "8px 0 0", fontSize: "0.85rem" }}>
-              Estos precios son exclusivos para miembros del convenio. No compartir.
+            <div>
+              <p style={{ margin: "0 0 4px", color: "#ffd700", fontWeight: 800, fontSize: "0.72rem", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+                ✦ Acceso Exclusivo Activo
+              </p>
+              <p style={{ margin: 0, color: "#fff", fontWeight: 700, fontSize: "1.15rem" }}>
+                Convenio {usuario?.tipoConvenio || "SEK"} — Precios institucionales
+              </p>
+            </div>
+            <p style={{ color: "#64748b", margin: 0, fontSize: "0.83rem", marginLeft: "auto" }}>
+              Precios exclusivos para miembros del convenio · No compartir
             </p>
           </div>
         </div>
 
-        {/* Grid de productos */}
-        <div style={{
-          background: "linear-gradient(180deg,#0f1f38 0%,#f1f5f9 80px)",
-          padding: "0 24px 0",
-        }}>
-          <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-            <div style={{
-              display: "flex", alignItems: "center", gap: 12,
-              padding: "24px 0 20px",
+        {/* Encabezado del grid */}
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 0 20px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{
+              display: "inline-flex", alignItems: "center", gap: 6,
+              background: "linear-gradient(135deg,#ffd700,#b8860b)",
+              color: "#0f172a", borderRadius: 20, padding: "5px 14px",
+              fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.1em",
+              textTransform: "uppercase",
             }}>
-              <span style={{
-                display: "inline-flex", alignItems: "center", gap: 6,
-                background: "linear-gradient(135deg,#ffd700,#b8860b)",
-                color: "#0f172a", borderRadius: 20, padding: "4px 14px",
-                fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.1em",
-                textTransform: "uppercase",
-              }}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-                Exclusivo Convenio
-              </span>
-              <h3 style={{ margin: 0, color: "#fff", fontWeight: 700, fontSize: "1.1rem" }}>
-                Productos disponibles para ti
-              </h3>
-            </div>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              Exclusivo Convenio
+            </span>
+            <h3 style={{ margin: 0, color: "#0f172a", fontWeight: 700, fontSize: "1.1rem" }}>
+              Productos disponibles para ti
+            </h3>
+          </div>
+        </div>
 
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-              gap: 20,
-              paddingBottom: 8,
-            }}>
-              {productos.map(p => (
-                <ProductoConvenioCard key={p.id} producto={p} token={tokenActual} />
-              ))}
-            </div>
+        {/* Grid de productos */}
+        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+            gap: 24,
+          }}>
+            {productos.map(p => (
+              <ProductoConvenioCard key={p.id} producto={p} token={tokenActual} />
+            ))}
           </div>
         </div>
       </section>

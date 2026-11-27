@@ -68,6 +68,7 @@ export const obtenerProductosAdmin = async (req, res) => {
                         orden: "asc",
                     },
                 },
+                convenios: { select: { id: true, nombre: true, tipo: true } },
             },
         });
 
@@ -102,6 +103,7 @@ export const crearProductoAdmin = async (req, res) => {
             destacado,
             esConvenio,
             tipoConvenio,
+            convenioIds,
 
             enOferta,
             precioNormal,
@@ -154,8 +156,11 @@ export const crearProductoAdmin = async (req, res) => {
                 mostrarEnOfertas: convertirBooleano(mostrarEnOfertas),
                 formatoOferta: formatoOferta || "small",
                 ordenOferta: convertirNumero(ordenOferta, 0),
-                esConvenio: esConvenio === undefined ? false : convertirBooleano(esConvenio),
+                esConvenio: Array.isArray(convenioIds) ? convenioIds.length > 0 : (esConvenio === undefined ? false : convertirBooleano(esConvenio)),
                 tipoConvenio: convertirTextoNullable(tipoConvenio),
+                ...(Array.isArray(convenioIds) && {
+                    convenios: { connect: convenioIds.map(id => ({ id: Number(id) })) },
+                }),
             },
             include: {
                 categoria: true,
@@ -171,6 +176,7 @@ export const crearProductoAdmin = async (req, res) => {
                         orden: "asc",
                     },
                 },
+                convenios: { select: { id: true, nombre: true, tipo: true } },
             },
         });
 
@@ -215,6 +221,7 @@ export const actualizarProductoAdmin = async (req, res) => {
             destacado,
             esConvenio,
             tipoConvenio,
+            convenioIds,
 
             enOferta,
             precioNormal,
@@ -326,14 +333,18 @@ export const actualizarProductoAdmin = async (req, res) => {
                     ordenOferta !== undefined
                         ? convertirNumero(ordenOferta, 0)
                         : undefined,
-                esConvenio:
-                    esConvenio !== undefined
+                esConvenio: Array.isArray(convenioIds)
+                    ? convenioIds.length > 0
+                    : esConvenio !== undefined
                         ? convertirBooleano(esConvenio)
                         : undefined,
                 tipoConvenio:
                     tipoConvenio !== undefined
                         ? convertirTextoNullable(tipoConvenio)
                         : undefined,
+                ...(Array.isArray(convenioIds) && {
+                    convenios: { set: convenioIds.map(id => ({ id: Number(id) })) },
+                }),
             },
             include: {
                 categoria: true,
@@ -349,6 +360,7 @@ export const actualizarProductoAdmin = async (req, res) => {
                         orden: "asc",
                     },
                 },
+                convenios: { select: { id: true, nombre: true, tipo: true } },
             },
         });
 

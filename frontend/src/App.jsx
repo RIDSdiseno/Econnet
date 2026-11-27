@@ -45,6 +45,7 @@ import AuthCallback from "./pages/AuthCallback";
 import AdminSoporte from "./pages/admin/AdminSoporte";
 import AdminDetalleSoporte from "./pages/admin/AdminDetalleSoporte";
 import AdminProductosVendidos from "./pages/admin/AdminProductosVendidos";
+import AdminConvenios from "./pages/admin/AdminConvenios";
 import AdminLogin from "./pages/admin/AdminLogin";
 import Convenio from "./pages/Convenio";
 
@@ -110,6 +111,7 @@ function App() {
             <Route path="usuarios" element={<AdminUsuarios />} />
             <Route path="soporte" element={<AdminSoporte />} />
             <Route path="soporte/:id" element={<AdminDetalleSoporte />} />
+            <Route path="convenios" element={<AdminConvenios />} />
           </Route>
         </Routes>
 

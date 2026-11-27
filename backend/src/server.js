@@ -52,6 +52,7 @@ import adminProductosVendidosRoutes from "./routes/adminProductosVendidosRoutes.
 import adminEnvioRoutes from "./routes/adminEnvioRoutes.js";
 import sitemapRoutes from "./routes/sitemapRoutes.js";
 import convenioRoutes from "./routes/convenioRoutes.js";
+import adminConvenioRoutes from "./routes/adminConvenioRoutes.js";
 
 const app = express();
 if (process.env.NODE_ENV === "production") {
@@ -155,6 +156,7 @@ app.use("/api/admin/envios", adminEnvioRoutes);
 
 app.use("/", sitemapRoutes);
 app.use("/api/convenio", convenioRoutes);
+app.use("/api/admin/convenios", adminConvenioRoutes);
 
 app.get("/", (req, res) => {
   return res.send("Backend de Econnet funcionando correctamente");

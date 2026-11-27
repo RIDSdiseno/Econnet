@@ -66,6 +66,7 @@ model Producto {
   ordenOferta            Int                      @default(0)
   esConvenio             Boolean                  @default(false)
   tipoConvenio           String?
+  convenios              Convenio[]               @relation("ProductoConvenios")
   carritoItems           CarritoItem[]
   favoritos              Favorito[]
   pedidoItems            PedidoItem[]
@@ -448,6 +449,31 @@ model PagoWebhook {
   @@index([pagoId])
   @@index([proveedor, recursoId])
   @@map("pago_webhooks")
+}
+
+model Convenio {
+  id          Int              @id @default(autoincrement())
+  nombre      String
+  tipo        String           @unique
+  descripcion String?
+  activo      Boolean          @default(true)
+  codigos     CodigoConvenio[]
+  productos   Producto[]       @relation("ProductoConvenios")
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("convenios")
+}
+
+model CodigoConvenio {
+  id         Int      @id @default(autoincrement())
+  codigo     String   @unique
+  convenioId Int
+  convenio   Convenio @relation(fields: [convenioId], references: [id], onDelete: Cascade)
+  activo     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@map("codigos_convenio")
 }
 
 model EnvioPedido {

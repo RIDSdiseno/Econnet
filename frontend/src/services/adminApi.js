@@ -864,3 +864,66 @@ export const generarEnvioBlueExpressAdmin = async (
 
   return data.envio;
 };
+
+// ── Convenios ─────────────────────────────────────────────
+
+export const listarConveniosAdmin = async (token) => {
+  const res = await fetch(`${API_URL}/admin/convenios`, { headers: obtenerHeaders(token) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al listar convenios");
+  return data.convenios;
+};
+
+export const crearConvenioAdmin = async (token, body) => {
+  const res = await fetch(`${API_URL}/admin/convenios`, {
+    method: "POST", headers: obtenerHeaders(token), body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al crear convenio");
+  return data.convenio;
+};
+
+export const actualizarConvenioAdmin = async (token, id, body) => {
+  const res = await fetch(`${API_URL}/admin/convenios/${id}`, {
+    method: "PUT", headers: obtenerHeaders(token), body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al actualizar convenio");
+  return data.convenio;
+};
+
+export const eliminarConvenioAdmin = async (token, id) => {
+  const res = await fetch(`${API_URL}/admin/convenios/${id}`, {
+    method: "DELETE", headers: obtenerHeaders(token),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al eliminar convenio");
+  return data;
+};
+
+export const crearCodigoConvenioAdmin = async (token, convenioId, codigo) => {
+  const res = await fetch(`${API_URL}/admin/convenios/${convenioId}/codigos`, {
+    method: "POST", headers: obtenerHeaders(token), body: JSON.stringify({ codigo }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al crear código");
+  return data.codigo;
+};
+
+export const toggleCodigoConvenioAdmin = async (token, convenioId, codigoId, activo) => {
+  const res = await fetch(`${API_URL}/admin/convenios/${convenioId}/codigos/${codigoId}`, {
+    method: "PUT", headers: obtenerHeaders(token), body: JSON.stringify({ activo }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al actualizar código");
+  return data.codigo;
+};
+
+export const eliminarCodigoConvenioAdmin = async (token, convenioId, codigoId) => {
+  const res = await fetch(`${API_URL}/admin/convenios/${convenioId}/codigos/${codigoId}`, {
+    method: "DELETE", headers: obtenerHeaders(token),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.mensaje || "Error al eliminar código");
+  return data;
+};

@@ -11,6 +11,7 @@ import {
   CustomerServiceOutlined,
   BarChartOutlined,
   LogoutOutlined,
+  AuditOutlined,
 } from "@ant-design/icons";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -78,6 +79,11 @@ function AdminLayout() {
       key: "/admin/soporte",
       icon: <CustomerServiceOutlined />,
       label: "Soporte",
+    },
+    {
+      key: "/admin/convenios",
+      icon: <AuditOutlined />,
+      label: "Convenios",
     },
     {
       key: "/",

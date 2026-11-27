@@ -38,6 +38,7 @@ import {
   marcarImagenPrincipalProductoAdmin,
   eliminarImagenProductoAdmin,
   guardarEspecificacionesProductoAdmin,
+  listarConveniosAdmin,
 } from "../../services/adminApi";
 
 function generarSlug(texto) {
@@ -126,9 +127,9 @@ function AdminProductos() {
     [],
   );
 
+  const [convenios, setConvenios] = useState([]);
   const [form] = Form.useForm();
   const enOfertaActiva = Form.useWatch("enOferta", form);
-  const esConvenioActivo = Form.useWatch("esConvenio", form);
   const precioFormulario = Form.useWatch("precio", form);
   const precioNormalFormulario = Form.useWatch("precioNormal", form);
 
@@ -161,11 +162,13 @@ function AdminProductos() {
     try {
       setCargando(true);
 
-      const [productosData, categoriasData, marcasData] = await Promise.all([
+      const [productosData, categoriasData, marcasData, conveniosData] = await Promise.all([
         obtenerProductosAdmin(tokenActual),
         obtenerCategoriasAdmin(tokenActual),
         obtenerMarcasAdmin(tokenActual),
+        listarConveniosAdmin(tokenActual),
       ]);
+      setConvenios(conveniosData || []);
 
       const productosRecibidos = productosData.productos || [];
 
@@ -188,8 +191,7 @@ function AdminProductos() {
     form.setFieldsValue({
       activo: true,
       destacado: false,
-      esConvenio: false,
-      tipoConvenio: "",
+      convenioIds: [],
 
       enOferta: false,
       precioNormal: null,
@@ -223,8 +225,7 @@ function AdminProductos() {
       marcaId: producto.marcaId,
       activo: producto.activo,
       destacado: producto.destacado,
-      esConvenio: producto.esConvenio || false,
-      tipoConvenio: producto.tipoConvenio || "",
+      convenioIds: (producto.convenios || []).map(c => c.id),
 
       enOferta: producto.enOferta || false,
       precioNormal: producto.precioNormal || null,
@@ -317,8 +318,7 @@ function AdminProductos() {
         marcaId: valores.marcaId,
         activo: valores.activo,
         destacado: valores.destacado,
-        esConvenio: valores.esConvenio || false,
-        tipoConvenio: valores.esConvenio ? (valores.tipoConvenio || "") : "",
+        convenioIds: valores.convenioIds || [],
 
         enOferta: valores.enOferta || false,
         precioNormal: valores.enOferta ? valores.precioNormal || null : null,
@@ -611,12 +611,12 @@ function AdminProductos() {
     },
     {
       title: "Convenio",
-      key: "esConvenio",
+      key: "convenios",
       render: (_, producto) =>
-        producto.esConvenio ? (
-          <Tag color="purple">
-            {producto.tipoConvenio ? producto.tipoConvenio.toUpperCase() : "Convenio"}
-          </Tag>
+        producto.convenios?.length > 0 ? (
+          producto.convenios.map(c => (
+            <Tag key={c.id} color="purple">{c.tipo}</Tag>
+          ))
         ) : (
           <Tag color="default">Normal</Tag>
         ),
@@ -1123,19 +1123,19 @@ function AdminProductos() {
             </Form.Item>
 
             <Form.Item
-              label="Producto de convenio"
-              name="esConvenio"
-              valuePropName="checked"
+              label="Convenios"
+              name="convenioIds"
+              extra="Solo visible para usuarios con esos convenios activos. Deja vacío para que sea visible para todos."
             >
-              <Switch checkedChildren="Sí" unCheckedChildren="No" />
-            </Form.Item>
-
-            <Form.Item
-              label="Tipo de convenio"
-              name="tipoConvenio"
-              extra="Ej: SEK, RIDS, Otro. Solo visible para usuarios con ese convenio activo."
-            >
-              <Input placeholder="Ej: SEK" disabled={!esConvenioActivo} />
+              <Select
+                mode="multiple"
+                placeholder="Sin convenio (visible para todos)"
+                allowClear
+                options={convenios.map(c => ({
+                  label: `${c.nombre} (${c.tipo})`,
+                  value: c.id,
+                }))}
+              />
             </Form.Item>
           </div>
         </Form>
