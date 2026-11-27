@@ -65,6 +65,7 @@ model Producto {
   formatoOferta          String                   @default("small")
   ordenOferta            Int                      @default(0)
   esConvenio             Boolean                  @default(false)
+  tipoConvenio           String?
   carritoItems           CarritoItem[]
   favoritos              Favorito[]
   pedidoItems            PedidoItem[]
@@ -139,6 +140,7 @@ model Usuario {
   descuentoBienvenidaDisponible Boolean                  @default(false)
   descuentoBienvenidaUsado      Boolean                  @default(false)
   convenioActivo                Boolean                  @default(false)
+  tipoConvenio                  String?
   carritoItems                  CarritoItem[]
   direcciones                   Direccion[]
   favoritos                     Favorito[]

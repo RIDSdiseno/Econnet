@@ -91,10 +91,20 @@ export const obtenerProductos = async (req, res) => {
         const orderBy = construirOrderBy(req.query.orden);
 
         const tieneConvenio = req.usuario?.convenioActivo === true;
+        const tipoConvenioUsuario = req.usuario?.tipoConvenio || null;
 
         const where = {
             activo: true,
-            ...(tieneConvenio ? {} : { esConvenio: false }),
+            ...(tieneConvenio
+                ? tipoConvenioUsuario
+                    ? {
+                        OR: [
+                            { esConvenio: false },
+                            { esConvenio: true, tipoConvenio: tipoConvenioUsuario },
+                        ],
+                      }
+                    : {}
+                : { esConvenio: false }),
             ...(categoria ? { categoria } : {}),
             ...(marca ? { marca } : {}),
             ...(buscar

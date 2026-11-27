@@ -128,6 +128,7 @@ function AdminProductos() {
 
   const [form] = Form.useForm();
   const enOfertaActiva = Form.useWatch("enOferta", form);
+  const esConvenioActivo = Form.useWatch("esConvenio", form);
   const precioFormulario = Form.useWatch("precio", form);
   const precioNormalFormulario = Form.useWatch("precioNormal", form);
 
@@ -188,6 +189,7 @@ function AdminProductos() {
       activo: true,
       destacado: false,
       esConvenio: false,
+      tipoConvenio: "",
 
       enOferta: false,
       precioNormal: null,
@@ -222,6 +224,7 @@ function AdminProductos() {
       activo: producto.activo,
       destacado: producto.destacado,
       esConvenio: producto.esConvenio || false,
+      tipoConvenio: producto.tipoConvenio || "",
 
       enOferta: producto.enOferta || false,
       precioNormal: producto.precioNormal || null,
@@ -315,6 +318,7 @@ function AdminProductos() {
         activo: valores.activo,
         destacado: valores.destacado,
         esConvenio: valores.esConvenio || false,
+        tipoConvenio: valores.esConvenio ? (valores.tipoConvenio || "") : "",
 
         enOferta: valores.enOferta || false,
         precioNormal: valores.enOferta ? valores.precioNormal || null : null,
@@ -607,13 +611,15 @@ function AdminProductos() {
     },
     {
       title: "Convenio",
-      dataIndex: "esConvenio",
       key: "esConvenio",
-      render: (esConvenio) => (
-        <Tag color={esConvenio ? "purple" : "default"}>
-          {esConvenio ? "Convenio" : "Normal"}
-        </Tag>
-      ),
+      render: (_, producto) =>
+        producto.esConvenio ? (
+          <Tag color="purple">
+            {producto.tipoConvenio ? producto.tipoConvenio.toUpperCase() : "Convenio"}
+          </Tag>
+        ) : (
+          <Tag color="default">Normal</Tag>
+        ),
     },
     {
       title: "Estado",
@@ -1120,9 +1126,16 @@ function AdminProductos() {
               label="Producto de convenio"
               name="esConvenio"
               valuePropName="checked"
-              extra="Solo visible para usuarios con convenio activado."
             >
               <Switch checkedChildren="Sí" unCheckedChildren="No" />
+            </Form.Item>
+
+            <Form.Item
+              label="Tipo de convenio"
+              name="tipoConvenio"
+              extra="Ej: SEK, RIDS, Otro. Solo visible para usuarios con ese convenio activo."
+            >
+              <Input placeholder="Ej: SEK" disabled={!esConvenioActivo} />
             </Form.Item>
           </div>
         </Form>

@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Form,
+  Input,
   Modal,
   Select,
   Switch,
@@ -35,6 +36,7 @@ function AdminUsuarios() {
   const [guardando, setGuardando] = useState(false);
 
   const [form] = Form.useForm();
+  const convenioActivoWatch = Form.useWatch("convenioActivo", form);
 
   const { token, usuario } = useAuth();
   const tokenActual = token || localStorage.getItem("token");
@@ -60,6 +62,7 @@ function AdminUsuarios() {
       rol: usuarioItem.rol || "cliente",
       activo: usuarioItem.activo,
       convenioActivo: usuarioItem.convenioActivo || false,
+      tipoConvenio: usuarioItem.tipoConvenio || "",
     });
 
     setModalAbierto(true);
@@ -81,6 +84,7 @@ function AdminUsuarios() {
         rol: valores.rol,
         activo: valores.activo,
         convenioActivo: valores.convenioActivo,
+        tipoConvenio: valores.convenioActivo ? (valores.tipoConvenio || "") : "",
       });
 
       message.success("Usuario actualizado correctamente");
@@ -145,13 +149,15 @@ function AdminUsuarios() {
     },
     {
       title: "Convenio",
-      dataIndex: "convenioActivo",
       key: "convenioActivo",
-      render: (convenioActivo) => (
-        <Tag color={convenioActivo ? "green" : "default"}>
-          {convenioActivo ? "Activo" : "Sin convenio"}
-        </Tag>
-      ),
+      render: (_, item) =>
+        item.convenioActivo ? (
+          <Tag color="green">
+            {item.tipoConvenio ? item.tipoConvenio.toUpperCase() : "Activo"}
+          </Tag>
+        ) : (
+          <Tag color="default">Sin convenio</Tag>
+        ),
     },
     {
       title: "Estado",
@@ -272,9 +278,17 @@ function AdminUsuarios() {
               unCheckedChildren="Sin convenio"
             />
           </Form.Item>
-          <p className="text-xs text-gray-500 -mt-2">
-            Al activar, el usuario podrá ver y comprar productos de convenio.
-          </p>
+
+          <Form.Item
+            label="Tipo de convenio"
+            name="tipoConvenio"
+            extra="Ej: SEK, RIDS. El usuario solo verá productos de este convenio."
+          >
+            <Input
+              placeholder="Ej: SEK"
+              disabled={!convenioActivoWatch}
+            />
+          </Form.Item>
         </Form>
       </Modal>
     </div>

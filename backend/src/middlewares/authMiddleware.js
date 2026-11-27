@@ -14,6 +14,7 @@ const CAMPOS_USUARIO = {
     descuentoBienvenidaDisponible: true,
     descuentoBienvenidaUsado: true,
     convenioActivo: true,
+    tipoConvenio: true,
     rol: true,
     activo: true,
     createdAt: true,
