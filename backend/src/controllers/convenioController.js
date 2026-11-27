@@ -1,4 +1,9 @@
 import logger, { serializeError } from "../config/logger.js";
+import prisma from "../config/prisma.js";
+
+const CODIGOS_CONVENIO = {
+  SEK_ECONNET2026: { tipo: "SEK", nombre: "Colegio SEK Chile" },
+};
 
 function escaparHtml(v = "") {
   return String(v)
@@ -177,6 +182,38 @@ function construirHtmlConfirmacion(datos) {
   </div>
 </body>
 </html>`;
+}
+
+export async function activarConvenio(req, res) {
+  const { codigo } = req.body || {};
+
+  if (!codigo) {
+    return res.status(400).json({ ok: false, mensaje: "Debes ingresar un código de convenio." });
+  }
+
+  const convenio = CODIGOS_CONVENIO[codigo.trim().toUpperCase()];
+
+  if (!convenio) {
+    return res.status(400).json({ ok: false, mensaje: "Código de convenio no válido. Verifica e intenta nuevamente." });
+  }
+
+  try {
+    await prisma.usuario.update({
+      where: { id: req.usuario.id },
+      data: { convenioActivo: true, tipoConvenio: convenio.tipo },
+    });
+
+    logger.info("Convenio activado", { usuarioId: req.usuario.id, tipo: convenio.tipo });
+
+    return res.json({
+      ok: true,
+      mensaje: `¡Convenio ${convenio.nombre} activado exitosamente!`,
+      convenio: { tipo: convenio.tipo, nombre: convenio.nombre },
+    });
+  } catch (error) {
+    logger.error("Error activando convenio", serializeError(error));
+    return res.status(500).json({ ok: false, mensaje: "Error al activar el convenio." });
+  }
 }
 
 export async function crearSolicitudConvenio(req, res) {

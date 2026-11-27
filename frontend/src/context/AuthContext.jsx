@@ -102,6 +102,14 @@ export function AuthProvider({ children }) {
     return usuarioActualizado;
   };
 
+  const refreshUsuario = async () => {
+    if (!token) return;
+    try {
+      const data = await obtenerPerfil(token);
+      setUsuario(data.usuario);
+    } catch {}
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     setToken(null);
@@ -123,6 +131,7 @@ export function AuthProvider({ children }) {
         login,
         loginAdmin,
         actualizarUsuario,
+        refreshUsuario,
         logout,
       }}
     >

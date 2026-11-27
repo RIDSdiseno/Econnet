@@ -9,6 +9,7 @@ import AnunciosTriples from '../components/AnunciosTriples'
 import Marcas from '../components/Marcas'
 import Footer from '../components/Footer'
 import SuscripcionModal from '../components/SuscripcionModal'
+import ConvenioSection from '../components/ConvenioSection'
 
 function Home() {
   useMeta({
@@ -26,6 +27,8 @@ function Home() {
       <h1 className="sr-only">Econnet — Tecnología al mejor precio en Chile</h1>
 
       <BannerCarousel />
+
+      <ConvenioSection />
 
       <Recomendados />
 
