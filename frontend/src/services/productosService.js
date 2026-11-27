@@ -36,16 +36,17 @@ const normalizarRespuestaProductos = (data) => {
   };
 };
 
-export const obtenerProductosPaginados = async (parametros = {}) => {
+export const obtenerProductosPaginados = async (parametros = {}, token = null) => {
   const data = await apiRequest(`/productos${crearQueryProductos(parametros)}`, {
     errorMessage: "Error al obtener productos",
+    ...(token ? { token } : {}),
   });
 
   return normalizarRespuestaProductos(data);
 };
 
-export const obtenerProductos = async (parametros = {}) => {
-  const data = await obtenerProductosPaginados(parametros);
+export const obtenerProductos = async (parametros = {}, token = null) => {
+  const data = await obtenerProductosPaginados(parametros, token);
 
   return data.productos;
 };

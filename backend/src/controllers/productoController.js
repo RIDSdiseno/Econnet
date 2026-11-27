@@ -90,8 +90,11 @@ export const obtenerProductos = async (req, res) => {
         const buscar = normalizarTextoFiltro(req.query.buscar);
         const orderBy = construirOrderBy(req.query.orden);
 
+        const tieneConvenio = req.usuario?.convenioActivo === true;
+
         const where = {
             activo: true,
+            ...(tieneConvenio ? {} : { esConvenio: false }),
             ...(categoria ? { categoria } : {}),
             ...(marca ? { marca } : {}),
             ...(buscar

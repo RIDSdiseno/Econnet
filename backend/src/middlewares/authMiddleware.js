@@ -13,6 +13,7 @@ const CAMPOS_USUARIO = {
     aceptaPublicidad: true,
     descuentoBienvenidaDisponible: true,
     descuentoBienvenidaUsado: true,
+    convenioActivo: true,
     rol: true,
     activo: true,
     createdAt: true,

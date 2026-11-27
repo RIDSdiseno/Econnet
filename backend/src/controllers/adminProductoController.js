@@ -100,6 +100,7 @@ export const crearProductoAdmin = async (req, res) => {
             marcaId,
             activo,
             destacado,
+            esConvenio,
 
             enOferta,
             precioNormal,
@@ -152,6 +153,7 @@ export const crearProductoAdmin = async (req, res) => {
                 mostrarEnOfertas: convertirBooleano(mostrarEnOfertas),
                 formatoOferta: formatoOferta || "small",
                 ordenOferta: convertirNumero(ordenOferta, 0),
+                esConvenio: esConvenio === undefined ? false : convertirBooleano(esConvenio),
             },
             include: {
                 categoria: true,
@@ -209,6 +211,7 @@ export const actualizarProductoAdmin = async (req, res) => {
             marcaId,
             activo,
             destacado,
+            esConvenio,
 
             enOferta,
             precioNormal,
@@ -319,6 +322,10 @@ export const actualizarProductoAdmin = async (req, res) => {
                 ordenOferta:
                     ordenOferta !== undefined
                         ? convertirNumero(ordenOferta, 0)
+                        : undefined,
+                esConvenio:
+                    esConvenio !== undefined
+                        ? convertirBooleano(esConvenio)
                         : undefined,
             },
             include: {

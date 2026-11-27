@@ -268,7 +268,7 @@ function OfertasLanzamientos() {
       try {
         setCargando(true);
 
-        const productosApi = await obtenerProductos({ limit: 100 });
+        const productosApi = await obtenerProductos({ limit: 100 }, token || localStorage.getItem("token"));
 
         const productosEnOfertas = productosApi
           .filter((producto) => producto.activo && producto.mostrarEnOfertas)

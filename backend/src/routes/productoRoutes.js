@@ -1,4 +1,5 @@
 import express from "express";
+import { autenticacionOpcional } from "../middlewares/authMiddleware.js";
 
 import {
   obtenerProductos,
@@ -19,7 +20,7 @@ const router = express.Router();
 /*
   Rutas específicas primero
 */
-router.get("/", obtenerProductos);
+router.get("/", autenticacionOpcional, obtenerProductos);
 router.get("/destacados", obtenerProductosDestacados);
 router.get("/admin/todos", obtenerProductosAdmin);
 

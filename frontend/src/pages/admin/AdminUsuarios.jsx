@@ -59,6 +59,7 @@ function AdminUsuarios() {
     form.setFieldsValue({
       rol: usuarioItem.rol || "cliente",
       activo: usuarioItem.activo,
+      convenioActivo: usuarioItem.convenioActivo || false,
     });
 
     setModalAbierto(true);
@@ -79,6 +80,7 @@ function AdminUsuarios() {
       await actualizarUsuarioAdmin(tokenActual, usuarioSeleccionado.id, {
         rol: valores.rol,
         activo: valores.activo,
+        convenioActivo: valores.convenioActivo,
       });
 
       message.success("Usuario actualizado correctamente");
@@ -140,6 +142,16 @@ function AdminUsuarios() {
       title: "Direcciones",
       key: "direcciones",
       render: (_, item) => item._count?.direcciones || 0,
+    },
+    {
+      title: "Convenio",
+      dataIndex: "convenioActivo",
+      key: "convenioActivo",
+      render: (convenioActivo) => (
+        <Tag color={convenioActivo ? "green" : "default"}>
+          {convenioActivo ? "Activo" : "Sin convenio"}
+        </Tag>
+      ),
     },
     {
       title: "Estado",
@@ -249,6 +261,20 @@ function AdminUsuarios() {
               No puedes desactivar tu propio usuario administrador.
             </p>
           )}
+
+          <Form.Item
+            label="Acceso a convenio"
+            name="convenioActivo"
+            valuePropName="checked"
+          >
+            <Switch
+              checkedChildren="Activo"
+              unCheckedChildren="Sin convenio"
+            />
+          </Form.Item>
+          <p className="text-xs text-gray-500 -mt-2">
+            Al activar, el usuario podrá ver y comprar productos de convenio.
+          </p>
         </Form>
       </Modal>
     </div>

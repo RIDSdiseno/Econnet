@@ -334,7 +334,7 @@ function DetalleProducto() {
 
         const [productoApi, productosApi] = await Promise.all([
           obtenerProductoPorId(productoId),
-          obtenerProductos({ limit: 100 }),
+          obtenerProductos({ limit: 100 }, token || localStorage.getItem("token")),
         ]);
         productoIdCargadoRef.current = productoId;
 

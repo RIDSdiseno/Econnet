@@ -371,7 +371,7 @@ function Productos() {
         setCargando(true);
 
         const [productosApi, categoriasApi, marcasApi] = await Promise.all([
-          obtenerProductos({ limit: 100 }),
+          obtenerProductos({ limit: 100 }, token || localStorage.getItem("token")),
           obtenerCategorias(),
           obtenerMarcas(),
         ]);

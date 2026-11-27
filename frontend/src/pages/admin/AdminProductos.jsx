@@ -187,6 +187,7 @@ function AdminProductos() {
     form.setFieldsValue({
       activo: true,
       destacado: false,
+      esConvenio: false,
 
       enOferta: false,
       precioNormal: null,
@@ -220,6 +221,7 @@ function AdminProductos() {
       marcaId: producto.marcaId,
       activo: producto.activo,
       destacado: producto.destacado,
+      esConvenio: producto.esConvenio || false,
 
       enOferta: producto.enOferta || false,
       precioNormal: producto.precioNormal || null,
@@ -312,6 +314,7 @@ function AdminProductos() {
         marcaId: valores.marcaId,
         activo: valores.activo,
         destacado: valores.destacado,
+        esConvenio: valores.esConvenio || false,
 
         enOferta: valores.enOferta || false,
         precioNormal: valores.enOferta ? valores.precioNormal || null : null,
@@ -599,6 +602,16 @@ function AdminProductos() {
       render: (destacado) => (
         <Tag color={destacado ? "blue" : "default"}>
           {destacado ? "Sí" : "No"}
+        </Tag>
+      ),
+    },
+    {
+      title: "Convenio",
+      dataIndex: "esConvenio",
+      key: "esConvenio",
+      render: (esConvenio) => (
+        <Tag color={esConvenio ? "purple" : "default"}>
+          {esConvenio ? "Convenio" : "Normal"}
         </Tag>
       ),
     },
@@ -1099,6 +1112,15 @@ function AdminProductos() {
               label="Producto destacado"
               name="destacado"
               valuePropName="checked"
+            >
+              <Switch checkedChildren="Sí" unCheckedChildren="No" />
+            </Form.Item>
+
+            <Form.Item
+              label="Producto de convenio"
+              name="esConvenio"
+              valuePropName="checked"
+              extra="Solo visible para usuarios con convenio activado."
             >
               <Switch checkedChildren="Sí" unCheckedChildren="No" />
             </Form.Item>

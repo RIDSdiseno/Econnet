@@ -49,7 +49,7 @@ export const obtenerUsuariosAdmin = async (req, res) => {
 export const actualizarUsuarioAdmin = async (req, res) => {
     try {
         const { id } = req.params;
-        const { rol, activo } = req.body;
+        const { rol, activo, convenioActivo } = req.body;
 
         const usuarioExiste = await prisma.usuario.findUnique({
             where: {
@@ -89,6 +89,10 @@ export const actualizarUsuarioAdmin = async (req, res) => {
                 activo:
                     activo !== undefined
                         ? convertirBooleano(activo, usuarioExiste.activo)
+                        : undefined,
+                convenioActivo:
+                    convenioActivo !== undefined
+                        ? convertirBooleano(convenioActivo, usuarioExiste.convenioActivo)
                         : undefined,
             },
         });

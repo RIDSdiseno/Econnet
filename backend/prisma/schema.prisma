@@ -64,6 +64,7 @@ model Producto {
   mostrarEnOfertas       Boolean                  @default(false)
   formatoOferta          String                   @default("small")
   ordenOferta            Int                      @default(0)
+  esConvenio             Boolean                  @default(false)
   carritoItems           CarritoItem[]
   favoritos              Favorito[]
   pedidoItems            PedidoItem[]
@@ -137,6 +138,7 @@ model Usuario {
   rut                           String?                  @unique
   descuentoBienvenidaDisponible Boolean                  @default(false)
   descuentoBienvenidaUsado      Boolean                  @default(false)
+  convenioActivo                Boolean                  @default(false)
   carritoItems                  CarritoItem[]
   direcciones                   Direccion[]
   favoritos                     Favorito[]
