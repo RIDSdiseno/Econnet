@@ -46,6 +46,7 @@ import AdminSoporte from "./pages/admin/AdminSoporte";
 import AdminDetalleSoporte from "./pages/admin/AdminDetalleSoporte";
 import AdminProductosVendidos from "./pages/admin/AdminProductosVendidos";
 import AdminLogin from "./pages/admin/AdminLogin";
+import Convenio from "./pages/Convenio";
 
 function App() {
   return (
@@ -84,6 +85,7 @@ function App() {
             element={<PoliticaCookies />}
           />
           <Route path="/compra-exitosa" element={<CompraExitosa />} />
+          <Route path="/convenio" element={<Convenio />} />
 
           <Route
             path="/admin"
