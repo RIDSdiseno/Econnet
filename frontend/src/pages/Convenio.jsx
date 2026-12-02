@@ -41,12 +41,12 @@ const MODELOS = [
     precio: 731136,
   },
   {
-    value: "iPad Air 11\" (M4) Wi-Fi 256 GB · Gris espacial",
-    nombre: "iPad Air 11\" (M4) Wi-Fi 256 GB",
-    color: "Gris espacial",
-    tono: "gray",
+    value: "iPad (A16) Wi-Fi 256 GB · Plata",
+    nombre: "iPad (A16) Wi-Fi 256 GB",
+    color: "Plata",
+    tono: "silver",
     spec: "Más liviano y potente, para cursos superiores.",
-    precio: null,
+    precio: 564150,
   },
   {
     value: "iPad Air 11\" (M4) Wi-Fi 512 GB · Gris espacial",
