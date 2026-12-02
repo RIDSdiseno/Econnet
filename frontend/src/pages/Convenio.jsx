@@ -308,7 +308,10 @@ export default function Convenio() {
         <div style={styles.wrap}>
           <div style={styles.secH}>
             <h2 style={styles.h2}>Elige tu iPad</h2>
-            <p style={{ color: "#6b7280", margin: 0 }}>4 modelos disponibles en el convenio.</p>
+            <p style={{ color: "#6b7280", margin: "0 0 6px" }}>4 modelos disponibles en el convenio.</p>
+            <p style={{ color: "#059669", fontWeight: 700, fontSize: ".85rem", margin: 0 }}>
+              ✓ Precios Validos para 150 unidades
+            </p>
           </div>
           {errores.modelo && (
             <p id="campo_modelo" style={styles.errMsg}>{errores.modelo}</p>
