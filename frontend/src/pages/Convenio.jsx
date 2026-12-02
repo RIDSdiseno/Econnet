@@ -25,32 +25,36 @@ const globalCss = `
 
 const MODELOS = [
   {
-    value: "iPad Wi-Fi 256 GB · Color plata",
-    nombre: "iPad Wi-Fi 256 GB",
-    color: "Plata",
-    tono: "silver",
+    value: "iPad 11\" (M4) Wi-Fi 256 GB · Gris espacial",
+    nombre: "iPad 11\" (M4) Wi-Fi 256 GB",
+    color: "Gris espacial",
+    tono: "gray",
     spec: "Ideal para clases, lectura y tareas diarias.",
+    precio: 865538,
   },
   {
-    value: "iPad Wi-Fi 512 GB · Color plata",
-    nombre: "iPad Wi-Fi 512 GB",
+    value: "iPad (A16) Wi-Fi 512 GB · Plata",
+    nombre: "iPad (A16) Wi-Fi 512 GB",
     color: "Plata",
     tono: "silver",
     spec: "El doble de espacio para apps, fotos y videos.",
+    precio: 731136,
   },
   {
-    value: "iPad Air 11\" Wi-Fi 256 GB · Gris espacial",
-    nombre: "iPad Air 11\" Wi-Fi 256 GB",
+    value: "iPad Air 11\" (M4) Wi-Fi 256 GB · Gris espacial",
+    nombre: "iPad Air 11\" (M4) Wi-Fi 256 GB",
     color: "Gris espacial",
     tono: "gray",
     spec: "Más liviano y potente, para cursos superiores.",
+    precio: null,
   },
   {
-    value: "iPad Air 11\" Wi-Fi 512 GB · Gris espacial",
-    nombre: "iPad Air 11\" Wi-Fi 512 GB",
+    value: "iPad Air 11\" (M4) Wi-Fi 512 GB · Gris espacial",
+    nombre: "iPad Air 11\" (M4) Wi-Fi 512 GB",
     color: "Gris espacial",
     tono: "gray",
     spec: "Máxima capacidad para proyectos y creatividad.",
+    precio: 999900,
   },
 ];
 
@@ -346,7 +350,15 @@ export default function Convenio() {
                       }} />
                       {m.color}
                     </span>
-                    <p style={{ fontSize: ".82rem", color: "#9ca3af", margin: "6px 0 10px" }}>{m.spec}</p>
+                    <p style={{ fontSize: ".82rem", color: "#9ca3af", margin: "6px 0 8px" }}>{m.spec}</p>
+                    {m.precio && (
+                      <div style={{ marginBottom: 10 }}>
+                        <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "#111827" }}>
+                          ${m.precio.toLocaleString("es-CL")}
+                        </span>
+                        <span style={{ fontSize: ".72rem", color: "#9ca3af", marginLeft: 4 }}>+ IVA</span>
+                      </div>
+                    )}
                     <span style={{ ...styles.pick, ...(sel ? styles.pickSel : {}) }}>
                       {sel ? "✓ Seleccionado" : "Seleccionar"}
                     </span>
