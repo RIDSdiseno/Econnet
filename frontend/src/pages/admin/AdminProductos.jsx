@@ -725,7 +725,7 @@ function AdminProductos() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Form.Item
-              label="Precio final"
+              label="Precio transferencia"
               name="precio"
               rules={[
                 {

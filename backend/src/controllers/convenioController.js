@@ -190,7 +190,19 @@ export async function activarConvenio(req, res) {
   try {
     const registro = await prisma.codigoConvenio.findUnique({
       where: { codigo: codigo.trim().toUpperCase() },
-      include: { convenio: true },
+      include: {
+        convenio: {
+          include: {
+            productos: {
+              where: { activo: true },
+              include: {
+                imagenes: { orderBy: [{ esPrincipal: "desc" }, { orden: "asc" }] },
+                marca: { select: { nombre: true } },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!registro || !registro.activo || !registro.convenio?.activo) {
@@ -199,17 +211,19 @@ export async function activarConvenio(req, res) {
 
     const convenio = registro.convenio;
 
-    await prisma.usuario.update({
-      where: { id: req.usuario.id },
-      data: { convenioActivo: true, tipoConvenio: convenio.tipo },
-    });
-
-    logger.info("Convenio activado", { usuarioId: req.usuario.id, tipo: convenio.tipo });
+    if (req.usuario) {
+      await prisma.usuario.update({
+        where: { id: req.usuario.id },
+        data: { convenioActivo: true, tipoConvenio: convenio.tipo },
+      });
+      logger.info("Convenio activado en cuenta", { usuarioId: req.usuario.id, tipo: convenio.tipo });
+    }
 
     return res.json({
       ok: true,
       mensaje: `¡Convenio ${convenio.nombre} activado exitosamente!`,
       convenio: { tipo: convenio.tipo, nombre: convenio.nombre },
+      productos: convenio.productos,
     });
   } catch (error) {
     logger.error("Error activando convenio", serializeError(error));

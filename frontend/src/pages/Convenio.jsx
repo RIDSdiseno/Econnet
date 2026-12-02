@@ -86,10 +86,8 @@ function formatearRut(r) {
   return c.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + c.slice(-1);
 }
 
-function imgIpad(tono) {
-  return tono === "gray"
-    ? "/img/convenio/ipad air 11.jpg"
-    : "/img/convenio/ipads1.jpg";
+function imgIpad() {
+  return "/img/convenio/ipad-air-11.jpg";
 }
 
 export default function Convenio() {
@@ -646,7 +644,7 @@ export default function Convenio() {
   );
 }
 
-const END = new Date("2026-12-01T02:59:59Z").getTime();
+const END = new Date("2026-12-05T03:00:00Z").getTime();
 
 function useCountdown(target) {
   const [left, setLeft] = useState(() => Math.max(0, target - Date.now()));
@@ -686,13 +684,13 @@ function UrgencyBand() {
             padding: "4px 12px", borderRadius: 99, marginBottom: 18,
             textTransform: "uppercase",
           }}>
-            Black Friday · 27 al 30 de noviembre
+            Oferta especial · Hasta el viernes 4 de diciembre
           </span>
           <h2 style={{ fontSize: "clamp(1.4rem, 3.5vw, 2rem)", fontWeight: 800, margin: "0 0 16px", lineHeight: 1.2, color: "#fff" }}>
             Reserva tu iPad con precio<br />de convenio SEK
           </h2>
           <p style={{ margin: 0, color: "#a8a29e", fontSize: ".9rem", maxWidth: 400, lineHeight: 1.6 }}>
-            Envía tu solicitud antes del lunes 30 de noviembre a las 23:59.<br />
+            Envía tu solicitud antes del viernes 4 de diciembre a las 23:59.<br />
             Te confirmamos el precio por correo y no pagas nada al reservar.
           </p>
         </div>
@@ -731,7 +729,7 @@ function Topstrip() {
   return (
     <div style={styles.strip}>
       <div style={{ ...styles.wrap, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
-        <b>Black Friday · 27 al 30 de noviembre</b>
+        <b>Oferta especial · Hasta el viernes 4 de diciembre</b>
         <span style={{ color: "#facc15", fontWeight: 700 }}>· Termina en {countdown}</span>
         <span style={{ opacity: .75 }}>· Convenio Colegio SEK Chile · Econnet, distribuidor de productos Apple</span>
       </div>

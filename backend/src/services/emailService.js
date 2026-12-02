@@ -385,6 +385,59 @@ function construirCorreoHtml(pedido) {
   `;
 }
 
+export async function enviarNotificacionTransferencia(pedido) {
+  const destino = "ventas@econnet.cl";
+  try {
+    const items = (pedido.items || [])
+      .map((i) => `• ${i.nombreProducto} x${i.cantidad} — ${formatearPrecio(i.subtotal)}`)
+      .join("\n");
+
+    const html = `<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,sans-serif;color:#111827">
+  <div style="max-width:600px;margin:30px auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
+    <div style="background:#111827;padding:20px 24px">
+      <p style="margin:0;color:#fff;font-size:1.1rem;font-weight:700">Econnet · Nueva compra por transferencia</p>
+    </div>
+    <div style="padding:24px">
+      <p style="margin:0 0 16px;font-size:0.95rem;color:#374151">Se ha generado un pedido con pago por <strong>transferencia bancaria</strong>. El cliente debe transferir a la siguiente cuenta:</p>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px 20px;margin-bottom:20px">
+        <p style="margin:0 0 6px"><strong>Banco:</strong> BANCO ITAU</p>
+        <p style="margin:0 0 6px"><strong>Titular:</strong> Econnet SPA</p>
+        <p style="margin:0 0 6px"><strong>Tipo:</strong> Cuenta Corriente</p>
+        <p style="margin:0 0 6px"><strong>Número:</strong> 0213150814</p>
+        <p style="margin:0 0 6px"><strong>RUT:</strong> 76.758.352-4</p>
+        <p style="margin:0"><strong>Comprobante a:</strong> carenas@rids.cl</p>
+      </div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:16px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+        <tr><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb;color:#6b7280;width:40%">Pedido</td><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb;font-weight:600">${escaparHtml(pedido.numero)}</td></tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb;color:#6b7280">Cliente</td><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb">${escaparHtml(pedido.nombreCliente)}</td></tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb;color:#6b7280">Correo</td><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb">${escaparHtml(pedido.emailCliente)}</td></tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb;color:#6b7280">Teléfono</td><td style="padding:9px 14px;border-bottom:1px solid #e5e7eb">${escaparHtml(pedido.telefonoCliente || "—")}</td></tr>
+        <tr><td style="padding:9px 14px;color:#6b7280">Total a transferir</td><td style="padding:9px 14px;font-weight:800;font-size:1.05rem;color:#065f46">${formatearPrecio(pedido.total)}</td></tr>
+      </table>
+      <p style="margin:0 0 8px;font-weight:700;font-size:0.85rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em">Productos</p>
+      <pre style="margin:0;background:#f9fafb;border-radius:8px;padding:12px 14px;font-size:0.88rem;color:#374151;white-space:pre-wrap">${items}</pre>
+    </div>
+    <div style="background:#f9fafb;padding:14px 24px;font-size:0.8rem;color:#9ca3af;border-top:1px solid #e5e7eb">
+      Econnet · econnet.cl
+    </div>
+  </div>
+</body>
+</html>`;
+
+    await enviarCorreoConGraph({
+      from: { name: process.env.EMAIL_FROM_NAME || "Econnet", address: process.env.EMAIL_FROM },
+      to: destino,
+      subject: `Transferencia pendiente: ${pedido.numero} — ${formatearPrecio(pedido.total)} — ${escaparHtml(pedido.nombreCliente)}`,
+      html,
+    });
+  } catch (err) {
+    logger.error("Error enviando notificación transferencia:", serializeError(err));
+  }
+}
+
 export async function enviarNotificacionPedidoInterno(pedido) {
   const destino = process.env.PEDIDOS_NOTIF_EMAIL;
   if (!destino) return;
@@ -397,9 +450,9 @@ export async function enviarNotificacionPedidoInterno(pedido) {
       from: { name: process.env.EMAIL_FROM_NAME || "Econnet", address: process.env.EMAIL_FROM },
       to: destino,
       ...(cc ? { cc } : {}),
-      subject: `Nuevo pedido pagado: ${pedido.numero} — ${formatearPrecio(pedido.total)}`,
+      subject: `Nuevo pedido confirmado: ${pedido.numero} — ${formatearPrecio(pedido.total)} — ${pedido.metodoPago}`,
       text: [
-        `Nuevo pedido aprobado en Econnet.`,
+        `Un cliente acaba de confirmar una compra en Econnet.`,
         ``,
         `Pedido: ${pedido.numero}`,
         `Cliente: ${pedido.nombreCliente} <${pedido.emailCliente}>`,
@@ -410,7 +463,7 @@ export async function enviarNotificacionPedidoInterno(pedido) {
         `Productos:`,
         items,
         ``,
-        `Ver en /admin: https://econnet.cl/admin/pedidos`,
+        `Ver en admin: https://econnet.cl/admin/pedidos`,
       ].join("\n"),
     });
   } catch (err) {

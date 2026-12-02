@@ -99,9 +99,9 @@ function obtenerAvisoPago(pedido) {
   if (pedido.metodoPago === "transferencia") {
     return {
       tipo: "info",
-      titulo: "Pedido generado, pago pendiente",
+      titulo: "Pedido recibido — transferencia pendiente",
       descripcion:
-        "Tu pedido fue recibido correctamente. Recuerda realizar la transferencia bancaria para que podamos confirmar el pago.",
+        "Tu pedido fue recibido. Una vez realizada la transferencia bancaria, nuestro equipo la verificará y confirmará tu pedido. Para consultas escríbenos a ventas@econnet.cl.",
     };
   }
 
@@ -132,6 +132,8 @@ function CompraExitosa() {
   const pedidoId =
     searchParams.get("pedidoId") || location.state?.pedidoId || null;
   const ordenWebpay = searchParams.get("orden");
+  const metodoPagoParam =
+    searchParams.get("metodoPago") || location.state?.metodoPago || null;
 
   const [pedido, setPedido] = useState(null);
   const [cargandoPedido, setCargandoPedido] = useState(true);
@@ -313,19 +315,52 @@ function CompraExitosa() {
 
               <div className="p-8 md:p-10">
                 <Result
-                  status="success"
-                  title="Tu pago fue aprobado con éxito"
+                  status={metodoPagoParam === "transferencia" ? "info" : "success"}
+                  title={
+                    metodoPagoParam === "transferencia"
+                      ? "Estamos verificando tu transferencia"
+                      : "Tu pago fue aprobado con éxito"
+                  }
                   subTitle={`Número de pedido: ${pedidoId}`}
                   extra={null}
                 />
 
-                <Alert
-                  type="success"
-                  message="Pago aprobado correctamente"
-                  description="Tu compra fue confirmada. Te enviaremos la información del pedido al correo ingresado durante el checkout."
-                  showIcon
-                  className="!mb-6 !rounded-2xl"
-                />
+                {metodoPagoParam === "transferencia" ? (
+                  <Alert
+                    type="info"
+                    message="Pedido recibido — transferencia pendiente"
+                    description={
+                      <span>
+                        Tu pedido fue registrado. Una vez que realices la transferencia bancaria, nuestro equipo la verificará y confirmará tu pedido.{" "}
+                        Para consultas escríbenos a{" "}
+                        <strong>ventas@econnet.cl</strong>.
+                      </span>
+                    }
+                    showIcon
+                    className="!mb-6 !rounded-2xl"
+                  />
+                ) : (
+                  <Alert
+                    type="success"
+                    message="Pago aprobado correctamente"
+                    description="Tu compra fue confirmada. Te enviaremos la información del pedido al correo ingresado durante el checkout."
+                    showIcon
+                    className="!mb-6 !rounded-2xl"
+                  />
+                )}
+
+                {metodoPagoParam === "transferencia" && (
+                  <div className="mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-sm space-y-1 text-gray-700">
+                    <p className="font-black text-gray-900 mb-2">Datos para transferencia</p>
+                    <p><span className="font-bold">Banco:</span> BANCO ITAÚ</p>
+                    <p><span className="font-bold">Titular:</span> Econnet SPA</p>
+                    <p><span className="font-bold">Tipo de cuenta:</span> Cuenta Corriente</p>
+                    <p><span className="font-bold">Número:</span> 0213150814</p>
+                    <p><span className="font-bold">RUT:</span> 76.758.352-4</p>
+                    <p><span className="font-bold">Enviar comprobante a:</span> carenas@rids.cl</p>
+                    <p className="mt-2 text-gray-500">Consultas: <strong>ventas@econnet.cl</strong></p>
+                  </div>
+                )}
 
                 {ordenWebpay && (
                   <div className="mt-8 bg-gray-50 border border-gray-200 rounded-2xl p-6">
@@ -436,9 +471,11 @@ function CompraExitosa() {
 
           <div className="p-8 md:p-10">
             <Result
-              status="success"
+              status={pedido.metodoPago === "transferencia" ? "info" : "success"}
               title={
-                pedido.estadoPago === "aprobado"
+                pedido.metodoPago === "transferencia"
+                  ? "Estamos verificando tu transferencia"
+                  : pedido.estadoPago === "aprobado"
                   ? "Tu pago fue aprobado con éxito"
                   : "Tu pedido fue generado con éxito"
               }
@@ -454,6 +491,19 @@ function CompraExitosa() {
                 showIcon
                 className="!mb-6 !rounded-2xl"
               />
+            )}
+
+            {pedido.metodoPago === "transferencia" && (
+              <div className="mb-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-sm space-y-1 text-gray-700">
+                <p className="font-black text-gray-900 mb-2">Datos para transferencia</p>
+                <p><span className="font-bold">Banco:</span> BANCO ITAÚ</p>
+                <p><span className="font-bold">Titular:</span> Econnet SPA</p>
+                <p><span className="font-bold">Tipo de cuenta:</span> Cuenta Corriente</p>
+                <p><span className="font-bold">Número:</span> 0213150814</p>
+                <p><span className="font-bold">RUT:</span> 76.758.352-4</p>
+                <p><span className="font-bold">Enviar comprobante a:</span> carenas@rids.cl</p>
+                <p className="mt-2 text-gray-500">Consultas: <strong>ventas@econnet.cl</strong></p>
+              </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mt-4">

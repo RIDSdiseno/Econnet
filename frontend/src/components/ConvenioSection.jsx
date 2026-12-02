@@ -19,6 +19,41 @@ const ETIQUETA_CSS = `
 }
 .conv-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.18); }
 .conv-card { transition: transform .22s, box-shadow .22s; }
+.conv-logo-box {
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(255,215,0,0.25);
+  border-radius: 18px;
+  padding: 18px 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.conv-btn-login {
+  background: linear-gradient(135deg,#ffd700,#e6a800);
+  color: #0f172a; border: none; border-radius: 12px;
+  padding: 14px 36px; font-weight: 800; font-size: 0.95rem;
+  cursor: pointer; letter-spacing: 0.02em;
+  box-shadow: 0 4px 16px rgba(255,215,0,0.35);
+  transition: transform .18s, box-shadow .18s;
+}
+.conv-btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,215,0,0.45); }
+.conv-input {
+  flex: 1; padding: 13px 18px; border-radius: 12px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07); color: #fff; font-size: 0.9rem;
+  outline: none; backdrop-filter: blur(4px);
+  transition: border-color .2s;
+}
+.conv-input:focus { border-color: rgba(255,215,0,0.5); }
+.conv-input::placeholder { color: #64748b; }
+.conv-divider {
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(255,215,0,0.3), transparent);
+  flex-shrink: 0;
+  align-self: stretch;
+}
 `;
 
 function BadgeConvenio({ tipo = "SEK" }) {
@@ -112,41 +147,60 @@ function ProductoConvenioCard({ producto, token }) {
 
 export default function ConvenioSection() {
   const { usuario, token, estaLogueado, refreshUsuario } = useAuth();
-  const navigate = useNavigate();
 
   const [codigo, setCodigo] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState("");
   const [productos, setProductos] = useState([]);
+  const [convenioActivo, setConvenioActivo] = useState(null);
   const inputRef = useRef(null);
 
-  const tieneConvenio = usuario?.convenioActivo === true;
+  const tieneConvenioUsuario = usuario?.convenioActivo === true;
   const tokenActual = token || localStorage.getItem("token");
 
+  // Cargar productos si el usuario ya tiene convenio activo en su cuenta
   useEffect(() => {
-    if (!tieneConvenio || !tokenActual) return;
+    if (!tieneConvenioUsuario || !tokenActual) return;
     obtenerProductos({ limit: 100 }, tokenActual).then(lista => {
       setProductos(lista.filter(p => p.esConvenio));
     }).catch(() => {});
-  }, [tieneConvenio, tokenActual]);
+  }, [tieneConvenioUsuario, tokenActual]);
+
+  // Restaurar convenio desde localStorage si se activó sin sesión
+  useEffect(() => {
+    if (tieneConvenioUsuario) return;
+    try {
+      const guardado = localStorage.getItem("convenio_activo");
+      if (guardado) {
+        const parsed = JSON.parse(guardado);
+        setConvenioActivo(parsed.convenio);
+        setProductos(parsed.productos || []);
+      }
+    } catch {}
+  }, [tieneConvenioUsuario]);
 
   const activar = async () => {
     if (!codigo.trim()) { setError("Ingresa el código de convenio."); return; }
     setError(""); setExito(""); setCargando(true);
     try {
+      const headers = { "Content-Type": "application/json" };
+      if (tokenActual) headers["Authorization"] = `Bearer ${tokenActual}`;
       const res = await fetch(`${API_URL}/convenio/activar`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${tokenActual}`,
-        },
+        headers,
         body: JSON.stringify({ codigo: codigo.trim() }),
       });
       const data = await res.json();
       if (!res.ok) { setError(data.mensaje || "Código no válido."); return; }
       setExito(data.mensaje);
-      await refreshUsuario();
+      setConvenioActivo(data.convenio);
+      setProductos(data.productos || []);
+      localStorage.setItem("convenio_activo", JSON.stringify({
+        convenio: data.convenio,
+        productos: data.productos || [],
+      }));
+      if (estaLogueado) await refreshUsuario();
     } catch {
       setError("Error de conexión. Intenta nuevamente.");
     } finally {
@@ -154,47 +208,9 @@ export default function ConvenioSection() {
     }
   };
 
+  const tieneConvenio = tieneConvenioUsuario || !!convenioActivo;
+
   if (tieneConvenio && productos.length === 0) return null;
-  if (!tieneConvenio && !estaLogueado) {
-    // Mostrar panel para incentivar login
-    return (
-      <>
-        <style>{ETIQUETA_CSS}</style>
-        <section style={{
-          background: "linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0f172a 100%)",
-          padding: "40px 24px", margin: "32px 0",
-        }}>
-          <div style={{ maxWidth: 820, margin: "0 auto", textAlign: "center" }}>
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginBottom: 12 }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="#ffd700">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-              </svg>
-              <span style={{ color: "#ffd700", fontWeight: 800, fontSize: "0.75rem", letterSpacing: "0.15em", textTransform: "uppercase" }}>
-                Programa Exclusivo
-              </span>
-            </div>
-            <h2 style={{ color: "#fff", fontSize: "clamp(1.3rem,3vw,1.8rem)", fontWeight: 800, margin: "0 0 10px" }}>
-              Convenio Institucional
-            </h2>
-            <p style={{ color: "#94a3b8", margin: "0 0 24px", fontSize: "0.95rem" }}>
-              Accede a precios exclusivos para tu colegio. Inicia sesión y activa tu código de convenio.
-            </p>
-            <button
-              onClick={() => navigate("/login")}
-              style={{
-                background: "linear-gradient(135deg,#ffd700,#b8860b)",
-                color: "#0f172a", border: "none", borderRadius: 10,
-                padding: "12px 32px", fontWeight: 800, fontSize: "0.95rem",
-                cursor: "pointer",
-              }}
-            >
-              Iniciar sesión
-            </button>
-          </div>
-        </section>
-      </>
-    );
-  }
 
   if (!tieneConvenio) {
     return (
@@ -205,13 +221,22 @@ export default function ConvenioSection() {
           padding: "40px 24px", margin: "32px 0",
         }}>
           <div style={{ maxWidth: 560, margin: "0 auto", textAlign: "center" }}>
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginBottom: 12 }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="#ffd700">
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, marginBottom: 20 }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffd700">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
               </svg>
               <span style={{ color: "#ffd700", fontWeight: 800, fontSize: "0.75rem", letterSpacing: "0.15em", textTransform: "uppercase" }}>
                 Programa Exclusivo
               </span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
+              <div style={{
+                background: "#fff", borderRadius: 16, padding: "16px 36px",
+                display: "inline-flex", alignItems: "center", justifyContent: "center",
+                boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
+              }}>
+                <img src="/img/convenio/SEK.png" alt="Colegio SEK Chile" style={{ height: 68, objectFit: "contain" }} />
+              </div>
             </div>
             <h2 style={{ color: "#fff", fontSize: "clamp(1.3rem,3vw,1.8rem)", fontWeight: 800, margin: "0 0 8px" }}>
               Activa tu Convenio Institucional
@@ -219,7 +244,6 @@ export default function ConvenioSection() {
             <p style={{ color: "#94a3b8", margin: "0 0 28px", fontSize: "0.9rem" }}>
               Ingresa el código entregado por tu institución para acceder a precios exclusivos.
             </p>
-
             <div style={{ display: "flex", gap: 10, maxWidth: 420, margin: "0 auto 12px" }}>
               <input
                 ref={inputRef}
@@ -239,9 +263,7 @@ export default function ConvenioSection() {
                 onClick={activar}
                 disabled={cargando}
                 style={{
-                  background: cargando
-                    ? "#334155"
-                    : "linear-gradient(135deg,#ffd700,#b8860b)",
+                  background: cargando ? "#334155" : "linear-gradient(135deg,#ffd700,#b8860b)",
                   color: "#0f172a", border: "none", borderRadius: 10,
                   padding: "12px 22px", fontWeight: 800, fontSize: "0.88rem",
                   cursor: cargando ? "not-allowed" : "pointer", whiteSpace: "nowrap",
@@ -250,13 +272,8 @@ export default function ConvenioSection() {
                 {cargando ? "..." : "Activar"}
               </button>
             </div>
-
-            {error && (
-              <p style={{ color: "#f87171", fontSize: "0.82rem", margin: "0 0 4px" }}>{error}</p>
-            )}
-            {exito && (
-              <p style={{ color: "#4ade80", fontSize: "0.88rem", fontWeight: 700, margin: 0 }}>✅ {exito}</p>
-            )}
+            {error && <p style={{ color: "#f87171", fontSize: "0.82rem", margin: "0 0 4px" }}>{error}</p>}
+            {exito && <p style={{ color: "#4ade80", fontSize: "0.88rem", fontWeight: 700, margin: 0 }}>✅ {exito}</p>}
           </div>
         </section>
       </>
@@ -294,7 +311,7 @@ export default function ConvenioSection() {
                 ✦ Acceso Exclusivo Activo
               </p>
               <p style={{ margin: 0, color: "#fff", fontWeight: 700, fontSize: "1.15rem" }}>
-                Convenio {usuario?.tipoConvenio || "SEK"} — Precios institucionales
+                Convenio {usuario?.tipoConvenio || convenioActivo?.tipo || "SEK"} — Precios institucionales
               </p>
             </div>
             <p style={{ color: "#64748b", margin: 0, fontSize: "0.83rem", marginLeft: "auto" }}>

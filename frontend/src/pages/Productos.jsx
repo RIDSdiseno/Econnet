@@ -306,6 +306,13 @@ function ProductoCard({
             </p>
 
             <p className="text-xs text-gray-500">Precio transferencia</p>
+
+            <p className="text-xs text-gray-400 mt-0.5">
+              Tarjeta:{" "}
+              <span className="font-semibold text-gray-600">
+                {formatearPrecio(Math.round(producto.precio * 1.04))}
+              </span>
+            </p>
           </div>
 
           <button

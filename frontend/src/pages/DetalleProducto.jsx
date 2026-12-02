@@ -239,7 +239,6 @@ function DetalleProducto() {
   const [esFavorito, setEsFavorito] = useState(false);
   const [cargandoFavorito, setCargandoFavorito] = useState(false);
   const [cargandoCarrito, setCargandoCarrito] = useState(false);
-
   // Ref para no refetch cuando solo cambia el slug en la URL (misma ID numérica)
   const productoIdCargadoRef = useRef(null);
   // Ref para disparar view_item solo una vez por producto
@@ -567,9 +566,10 @@ function DetalleProducto() {
 
   const categoriaNombre = producto.categoria?.nombre || "Sin categoría";
   const marcaNombre = producto.marca?.nombre || "Sin marca";
-  const precioNormal = producto.precioNormal || producto.precio;
+  const precioTransferencia = producto.precio;
+  const precioTarjeta = Math.round(producto.precio * 1.04);
+  const precioNormal = producto.precioNormal && producto.precioNormal > producto.precio ? producto.precioNormal : null;
   const descuento = producto.descuento || 0;
-  const otrosMedios = producto.otrosMedios || producto.precio;
   const stockOnline =
     producto.stock > 0 ? `${producto.stock} unidades` : "No disponible";
   const stockTienda = "Consultar disponibilidad";
@@ -680,29 +680,29 @@ function DetalleProducto() {
                 Marca: {marcaNombre}
               </p>
 
-              <div className="mt-6 flex flex-col gap-4">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Precio normal</span>
-                  <span className="text-gray-400 line-through">
-                    {formatearPrecio(precioNormal)}
-                  </span>
-                </div>
-
-                {descuento > 0 && (
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Descuento</span>
-                    <span className="text-blue-700 bg-cyan-100 px-2 py-1 rounded text-xs font-black">
-                      {descuento}% DCTO.
-                    </span>
+              <div className="mt-6 flex flex-col gap-3">
+                {(precioNormal || descuento > 0) && (
+                  <div className="flex items-center gap-3">
+                    {precioNormal && (
+                      <span className="text-sm text-gray-400 line-through">
+                        {formatearPrecio(precioNormal)}
+                      </span>
+                    )}
+                    {descuento > 0 && (
+                      <span className="text-xs font-black text-blue-700 bg-cyan-100 px-2 py-1 rounded">
+                        {descuento}% DCTO.
+                      </span>
+                    )}
                   </div>
                 )}
 
-                <div className="flex justify-between items-end gap-4 border-t border-gray-200 pt-4">
-                  <span className="text-sm font-bold text-gray-900">Total</span>
-
-                  <span className="text-2xl font-black text-gray-950">
-                    {formatearPrecio(producto.precio)}
+                <div className="border-t border-gray-200 pt-3">
+                  <span className="text-3xl font-black text-gray-950">
+                    {formatearPrecio(precioTransferencia)}
                   </span>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Débito / Crédito: <span className="font-semibold text-gray-600">{formatearPrecio(precioTarjeta)}</span> <span className="text-gray-400">(+4% recargo)</span>
+                  </p>
                 </div>
               </div>
 

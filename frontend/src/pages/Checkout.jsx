@@ -377,8 +377,10 @@ function Checkout() {
   }, [productosCheckout, cargandoCheckout]);
 
   const resumen = useMemo(() => {
+    const esTarjeta = datos.metodoPago !== "transferencia";
+    const factor = esTarjeta ? 1.04 : 1;
     const subtotal = productosCheckout.reduce(
-      (total, producto) => total + producto.precio * producto.cantidad,
+      (total, producto) => total + Math.round(producto.precio * factor) * producto.cantidad,
       0,
     );
 
@@ -401,12 +403,13 @@ function Checkout() {
       neto,
       iva,
       total,
+      esTarjeta,
       cantidadProductos: productosCheckout.reduce(
         (total, producto) => total + producto.cantidad,
         0,
       ),
     };
-  }, [productosCheckout, tieneDescuentoBienvenida, despachoCalculado]);
+  }, [productosCheckout, tieneDescuentoBienvenida, despachoCalculado, datos.metodoPago]);
 
   const redirigirAWebpay = ({ url, token }) => {
     const form = document.createElement("form");
@@ -485,6 +488,11 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
         return;
       }
 
+      if (!datosInvitado.telefonoCliente.trim()) {
+        message.warning("Ingresa tu teléfono de contacto");
+        return;
+      }
+
       if (
         datos.tipoEntrega === "despacho" &&
         (!datosInvitado.direccionTexto.trim() ||
@@ -535,7 +543,7 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
           ? {
               nombreCliente: datosInvitado.nombreCliente.trim(),
               emailCliente: datosInvitado.emailCliente.trim(),
-              telefonoCliente: datosInvitado.telefonoCliente.trim() || null,
+              telefonoCliente: datosInvitado.telefonoCliente.trim(),
               direccionTexto:
                 datos.tipoEntrega === "despacho"
                   ? datosInvitado.direccionTexto.trim()
@@ -602,10 +610,11 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
 
         message.success("Pago aprobado correctamente");
 
-        navigate(`/compra-exitosa?pedidoId=${pedido.id}`, {
+        navigate(`/compra-exitosa?pedidoId=${pedido.id}&metodoPago=oneclick`, {
           state: {
             pedidoId: pedido.id,
             numero: pedido.numero,
+            metodoPago: "oneclick",
           },
         });
 
@@ -632,12 +641,17 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
         return;
       }
 
-      message.success("Compra generada correctamente");
+      if (datos.metodoPago === "transferencia") {
+        message.success("Pedido generado. Te contactaremos para confirmar el pago.");
+      } else {
+        message.success("Compra generada correctamente");
+      }
 
-      navigate(`/compra-exitosa?pedidoId=${pedido.id}`, {
+      navigate(`/compra-exitosa?pedidoId=${pedido.id}&metodoPago=${datos.metodoPago}`, {
         state: {
           pedidoId: pedido.id,
           numero: pedido.numero,
+          metodoPago: datos.metodoPago,
         },
       });
     } catch (error) {
@@ -779,7 +793,7 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
                     <label className="text-sm font-bold text-gray-800">
-                      Nombre completo
+                      Nombre completo <span className="text-red-500">*</span>
                     </label>
 
                     <Input
@@ -796,7 +810,7 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
 
                   <div>
                     <label className="text-sm font-bold text-gray-800">
-                      Correo electrónico
+                      Correo electrónico <span className="text-red-500">*</span>
                     </label>
 
                     <Input
@@ -814,7 +828,7 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
 
                   <div>
                     <label className="text-sm font-bold text-gray-800">
-                      Teléfono
+                      Teléfono <span className="text-red-500">*</span>
                     </label>
 
                     <Input
@@ -1093,6 +1107,9 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="md:col-span-2">
+                          <label className="text-sm font-bold text-gray-800 block mb-2">
+                            Dirección <span className="text-red-500">*</span>
+                          </label>
                           <Input
                             size="large"
                             placeholder="Ej: Av. Providencia 1234, depto 501"
@@ -1108,9 +1125,12 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
                         </div>
 
                         <div>
+                          <label className="text-sm font-bold text-gray-800 block mb-2">
+                            Comuna <span className="text-red-500">*</span>
+                          </label>
                           <Input
                             size="large"
-                            placeholder="Comuna"
+                            placeholder="Ej: Providencia"
                             value={datosInvitado.comuna}
                             onChange={(e) =>
                               actualizarDatoInvitado("comuna", e.target.value)
@@ -1120,6 +1140,9 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
                         </div>
 
                         <div>
+                          <label className="text-sm font-bold text-gray-800 block mb-2">
+                            Región <span className="text-red-500">*</span>
+                          </label>
                           <Select
                             size="large"
                             placeholder="Selecciona región"
@@ -1239,6 +1262,37 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
                     <p className="text-sm text-gray-600 mt-2 ml-6">
                       Paga de forma segura con Mercado Pago.
                     </p>
+                  </label>
+
+                  {/* Transferencia bancaria */}
+                  <label
+                    className={`block border rounded-2xl p-5 cursor-pointer transition ${
+                      datos.metodoPago === "transferencia"
+                        ? "border-emerald-600 bg-emerald-50"
+                        : "border-gray-200 bg-white hover:bg-gray-50"
+                    }`}
+                  >
+                    <Radio value="transferencia">
+                      <span className="font-black text-gray-900">
+                        Transferencia bancaria
+                      </span>
+                    </Radio>
+
+                    <p className="text-sm text-gray-600 mt-2 ml-6">
+                      Precio sin recargo. Te contactaremos para coordinar el pago.
+                    </p>
+
+                    {datos.metodoPago === "transferencia" && (
+                      <div className="mt-4 ml-6 bg-white border border-emerald-200 rounded-xl p-4 text-sm space-y-1">
+                        <p className="font-bold text-emerald-800 mb-2">Datos para transferir:</p>
+                        <p><span className="text-gray-500">Banco:</span> <strong>BANCO ITAU</strong></p>
+                        <p><span className="text-gray-500">Titular:</span> <strong>Econnet SPA</strong></p>
+                        <p><span className="text-gray-500">Tipo:</span> <strong>Cuenta Corriente</strong></p>
+                        <p><span className="text-gray-500">Número:</span> <strong>0213150814</strong></p>
+                        <p><span className="text-gray-500">RUT:</span> <strong>76.758.352-4</strong></p>
+                        <p><span className="text-gray-500">Enviar comprobante a:</span> <strong>carenas@rids.cl</strong></p>
+                      </div>
+                    )}
                   </label>
                 </div>
               </Radio.Group>

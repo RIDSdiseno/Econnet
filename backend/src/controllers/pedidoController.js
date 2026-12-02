@@ -6,12 +6,13 @@ import {
   estadoPedidoValido,
 } from "../utils/estadosPedido.js";
 import { generarDocumentoPedidoPDF } from "../services/documentoPdfService.js";
-
+import { enviarNotificacionTransferencia, enviarNotificacionPedidoInterno } from "../services/emailService.js";
 
 const METODOS_PAGO_VALIDOS = [
   "webpay",
   "oneclick",
   "mercadopago",
+  "transferencia",
 ];
 
 const METODOS_PAGO_ONLINE = [
@@ -329,8 +330,9 @@ export const crearPedido = async (req, res) => {
         }
       }
 
+      const factorPrecio = metodoPago === "transferencia" ? 1 : 1.04;
       const subtotal = itemsPedido.reduce((total, item) => {
-        return total + item.producto.precio * item.cantidad;
+        return total + Math.round(item.producto.precio * factorPrecio) * item.cantidad;
       }, 0);
 
       const aplicaDescuentoBienvenida =
@@ -443,9 +445,9 @@ export const crearPedido = async (req, res) => {
               nombreProducto: item.producto.nombre,
               marcaProducto: item.producto.marca?.nombre || null,
               imagenUrl: obtenerImagenPrincipal(item.producto),
-              precioUnitario: item.producto.precio,
+              precioUnitario: Math.round(item.producto.precio * factorPrecio),
               cantidad: item.cantidad,
-              subtotal: item.producto.precio * item.cantidad,
+              subtotal: Math.round(item.producto.precio * factorPrecio) * item.cantidad,
             })),
           },
 
@@ -540,6 +542,16 @@ export const crearPedido = async (req, res) => {
       mensaje: "Pedido creado correctamente",
       pedido,
     });
+
+    enviarNotificacionPedidoInterno(pedido).catch((err) =>
+      logger.error("Error enviando notificación interna de pedido:", serializeError(err))
+    );
+
+    if (metodoPago === "transferencia") {
+      enviarNotificacionTransferencia(pedido).catch((err) =>
+        logger.error("Error enviando email transferencia:", serializeError(err))
+      );
+    }
   } catch (error) {
     logger.error("Error al crear pedido:", serializeError(error));
 
