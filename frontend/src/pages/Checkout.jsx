@@ -1177,7 +1177,23 @@ const obtenerUrlPagoMercadoPago = (respuesta) => {
                 className="w-full"
               >
                 <div className="space-y-4">
-                  {/* Webpay deshabilitado temporalmente */}
+                  {/* Webpay / Débito y Crédito */}
+                  <label
+                    className={`block border rounded-2xl p-5 transition cursor-pointer ${
+                      datos.metodoPago === "webpay"
+                        ? "border-gray-950 bg-gray-50"
+                        : "border-gray-200 bg-white hover:bg-gray-50"
+                    }`}
+                  >
+                    <Radio value="webpay">
+                      <span className="font-black text-gray-900">
+                        Débito / Crédito · Webpay
+                      </span>
+                    </Radio>
+                    <p className="text-sm text-gray-600 mt-2 ml-6">
+                      Paga con tarjeta de débito o crédito a través de Webpay Plus. +4% recargo.
+                    </p>
+                  </label>
 
                   {estaLogueado && (
                     <>
